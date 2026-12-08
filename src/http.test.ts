@@ -11,6 +11,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 
 import { APIS } from './client.js';
+import { WATCH_TOOL_NAMES } from './watches.js';
 import { createHttpServer } from './http.js';
 
 type Seen = { auth?: string; url: string };
@@ -70,7 +71,7 @@ test('a real client can list and call tools over HTTP', async () => {
     const { client, ready } = connect(endpoint, 'sv_live_alice');
     await ready;
     const { tools } = await client.listTools();
-    assert.equal(tools.length, APIS.length);
+    assert.equal(tools.length, APIS.length + WATCH_TOOL_NAMES.length);
 
     const res = (await client.callTool({
       name: 'tiktok_profile',

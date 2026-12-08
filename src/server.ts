@@ -9,6 +9,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 
 import { APIS, type Api, SourcevineClient, SourcevineError, toolName } from './client.js';
+import { registerWatchTools } from './watches.js';
 
 /** Read from package.json (always in the tarball, one level above dist/) so a
  *  release cannot ship announcing the previous version. */
@@ -108,6 +109,9 @@ export function buildServer(client: SourcevineClient): McpServer {
       },
     );
   }
+
+  // Watches are bought, not called: their own tools, one of which spends.
+  registerWatchTools(server, client);
 
   return server;
 }

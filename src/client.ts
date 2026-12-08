@@ -91,4 +91,28 @@ export class SourcevineClient {
       requestId: response.headers.get('X-Request-Id'),
     };
   }
+
+  /**
+   * A JSON request to a non-catalog route (the watch API). Errors carry the
+   * API's canned code, the same as `call`.
+   */
+  async request(method: 'GET' | 'POST', path: string, body?: unknown, idempotencyKey?: string): Promise<unknown> {
+    const headers: Record<string, string> = { Authorization: `Bearer ${this.apiKey}`, Accept: 'application/json' };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
+    let response: Response;
+    try {
+      response = await this.fetchImpl(`${this.baseUrl}${path}`, {
+        method, headers, body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    } catch (cause) {
+      throw new SourcevineError(`Could not reach ${this.baseUrl}: ${(cause as Error).message}`, 'unreachable');
+    }
+    const json = (await response.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
+    if (!response.ok) {
+      throw new SourcevineError(json?.error?.message ?? `HTTP ${response.status}`,
+                                json?.error?.code ?? `http_${response.status}`);
+    }
+    return json;
+  }
 }

@@ -11,6 +11,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 
 import { APIS, SourcevineClient, SourcevineError, toolName } from './client.js';
 import { buildServer } from './server.js';
+import { WATCH_TOOL_NAMES, idempotencyKey } from './watches.js';
 
 type Captured = { url: string; init: RequestInit };
 
@@ -39,7 +40,7 @@ test('every catalog API becomes a tool', async () => {
   await Promise.all([server.connect(b), client.connect(a)]);
 
   const { tools } = await client.listTools();
-  assert.equal(tools.length, APIS.length);
+  assert.equal(tools.length, APIS.length + WATCH_TOOL_NAMES.length);
   assert.ok(tools.find((t) => t.name === 'youtube_transcript'));
   await client.close();
 });
@@ -59,6 +60,7 @@ test('every tool is annotated read-only', async () => {
 
   const { tools } = await client.listTools();
   for (const tool of tools) {
+    if (tool.name === 'watch_buy') continue;        // the one tool that spends, annotated as such
     assert.equal(tool.annotations?.readOnlyHint, true, `${tool.name} is not marked read-only`);
   }
   await client.close();
@@ -217,5 +219,58 @@ test('the server announces the package version', async () => {
   const [a, b] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(b), client.connect(a)]);
   assert.equal(client.getServerVersion()?.version, pkg.version);
+  await client.close();
+});
+
+
+// ── watches ─────────────────────────────────────────────────────────────────
+
+test('watch_buy sends the quoted total and a stable idempotency key', async () => {
+  const { impl, calls } = stubFetch({ watches: [{ id: 1 }], credits_charged: 24 }, { status: 201 });
+  const server = buildServer(new SourcevineClient('k', 'https://x', impl));
+  const client = new Client({ name: 'test', version: '0' });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  await Promise.all([server.connect(b), client.connect(a)]);
+
+  const args = { type: 'profile', urls: ['https://www.tiktok.com/@u'], interval: '24h', days: 30, accept_credits: 24 };
+  await client.callTool({ name: 'watch_buy', arguments: args });
+  await client.callTool({ name: 'watch_buy', arguments: args });
+  const tool = (await client.listTools()).tools.find((t) => t.name === 'watch_buy')!;
+  assert.equal(tool.annotations?.readOnlyHint, false);
+  assert.equal(calls[0].url, 'https://x/v1/watches');
+  const h0 = calls[0].init.headers as Record<string, string>;
+  const h1 = calls[1].init.headers as Record<string, string>;
+  assert.equal(h0['Idempotency-Key'], h1['Idempotency-Key']);         // a retried call replays
+  assert.equal(JSON.parse(String(calls[0].init.body)).accept_credits, 24);
+  assert.ok(!calls[0].url.includes('k'), 'key in URL');
+  await client.close();
+});
+
+test('the idempotency key changes with the day and the arguments', () => {
+  const a = idempotencyKey({ x: 1 }, new Date('2026-12-08T10:00:00Z'));
+  assert.equal(a, idempotencyKey({ x: 1 }, new Date('2026-12-08T23:00:00Z')));
+  assert.notEqual(a, idempotencyKey({ x: 1 }, new Date('2026-12-09T00:00:00Z')));
+  assert.notEqual(a, idempotencyKey({ x: 2 }, new Date('2026-12-08T10:00:00Z')));
+});
+
+
+test('a new request_id buys again; a post watch longer than 30 days is refused locally', async () => {
+  const { impl, calls } = stubFetch({ watches: [{ id: 1 }], replayed: false }, { status: 201 });
+  const server = buildServer(new SourcevineClient('k', 'https://x', impl));
+  const client = new Client({ name: 'test', version: '0' });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  await Promise.all([server.connect(b), client.connect(a)]);
+
+  const args = { type: 'profile', urls: ['https://www.tiktok.com/@u'], accept_credits: 24 };
+  await client.callTool({ name: 'watch_buy', arguments: args });
+  await client.callTool({ name: 'watch_buy', arguments: { ...args, request_id: 'again' } });
+  const k0 = (calls[0].init.headers as Record<string, string>)['Idempotency-Key'];
+  const k1 = (calls[1].init.headers as Record<string, string>)['Idempotency-Key'];
+  assert.notEqual(k0, k1);
+  assert.equal(JSON.parse(String(calls[1].init.body)).request_id, undefined);   // never sent to the API
+
+  const long = await client.callTool({ name: 'watch_quote', arguments: { type: 'post', urls: ['https://x/p'], days: 60 } });
+  assert.equal(long.isError, true);
+  assert.equal(calls.length, 2);
   await client.close();
 });

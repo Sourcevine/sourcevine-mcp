@@ -13,6 +13,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
 import { APIS } from './client.js';
+import { WATCH_TOOL_NAMES } from './watches.js';
 
 const ENTRY = new URL('./index.js', import.meta.url).pathname;
 
@@ -60,7 +61,7 @@ test('boots on a real pipe and answers a tool call', async () => {
     await client.connect(transport);
 
     const { tools } = await client.listTools();
-    assert.equal(tools.length, APIS.length);
+    assert.equal(tools.length, APIS.length + WATCH_TOOL_NAMES.length);
 
     const res = (await client.callTool({
       name: 'tiktok_profile',
