@@ -274,3 +274,9 @@ test('a new request_id buys again; a post watch longer than 30 days is refused l
   assert.equal(calls.length, 2);
   await client.close();
 });
+
+
+test('an explicit request_id keeps its key across midnight UTC', () => {
+  const args = { type: 'post', urls: ['https://x/p'], accept_credits: 3, request_id: 'order-7' };
+  assert.equal(idempotencyKey(args, new Date('2026-12-08T23:59:59Z')), idempotencyKey(args, new Date('2026-12-09T00:00:01Z')));
+});

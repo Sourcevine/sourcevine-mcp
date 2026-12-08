@@ -38,8 +38,11 @@ function failure(error: unknown) {
 /** Same arguments on the same UTC day = the same purchase, so a retried tool
  *  call replays it instead of buying twice. */
 export function idempotencyKey(args: Record<string, unknown>, now: Date = new Date()): string {
-  const day = now.toISOString().slice(0, 10);
-  return 'mcp-' + createHash('sha256').update(JSON.stringify([day, args])).digest('hex').slice(0, 40);
+  // An explicit request_id names the order on its own, whatever the date: a
+  // retry across midnight UTC must find the same purchase (implementation review).
+  // Without one, the same arguments on the same UTC day are one order.
+  const scope = typeof args.request_id === 'string' && args.request_id ? 'rid' : now.toISOString().slice(0, 10);
+  return 'mcp-' + createHash('sha256').update(JSON.stringify([scope, args])).digest('hex').slice(0, 40);
 }
 // `request_id` is part of the hashed arguments, so a deliberate second
 // purchase of the same watch on the same day passes a new one and buys again,
@@ -86,12 +89,16 @@ export function registerWatchTools(server: McpServer, client: SourcevineClient):
 
   server.registerTool('list_watches', {
     title: 'List watches',
-    description: 'Your watches with their state. Free.',
-    inputSchema: { state: z.enum(['active', 'paused', 'ended']).optional() },
+    description: 'Your watches with their state, 100 at a time, newest first. Pass next_before from the previous call to see older ones. Free.',
+    inputSchema: { state: z.enum(['active', 'paused', 'ended']).optional(),
+                   before: z.number().int().min(1).optional().describe('next_before from the previous page.') },
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async (args: Record<string, unknown>) => {
     try {
-      const query = args.state ? `?state=${encodeURIComponent(String(args.state))}` : '';
+      const params = new URLSearchParams();
+      if (args.state) params.set('state', String(args.state));
+      if (args.before) params.set('before', String(args.before));
+      const query = params.size ? `?${params}` : '';
       return text(await client.request('GET', `/v1/watches${query}`));
     } catch (error) {
       return failure(error);
