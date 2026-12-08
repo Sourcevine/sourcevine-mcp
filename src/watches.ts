@@ -69,7 +69,9 @@ export function registerWatchTools(server: McpServer, client: SourcevineClient):
     description: 'Buy the quoted watch. Spends accept_credits up front (checks we fail are refunded). Pass the total_credits from watch_quote; a changed price is refused, not charged. Ask the user before calling this. If the result says "replayed": true, this exact purchase was already made today and nothing new was bought; to buy it again on purpose, pass a new request_id.',
     inputSchema: { type: kind, urls, interval, days,
                    accept_credits: z.number().int().min(1).describe('total_credits from watch_quote.'),
-                   webhook: z.boolean().optional().describe('Push events to the project webhook as well as the pull feed.'),
+                   send_to: z.enum(['email', 'digest', 'feed']).optional().describe('Where alerts go: email per alert, a daily digest, or the pull feed only (default). Or use channel_id.'),
+                   channel_id: z.string().regex(/^chn_[a-z0-9]+$/).optional().describe('A Slack, Discord or webhook channel (chn_ id) to send alerts to.'),
+                   webhook: z.boolean().optional().describe('Send to the project\'s only channel. With several channels, use channel_id.'),
                    target: z.object({ metric: z.enum(['views', 'likes', 'comments', 'shares', 'saves']),
                                       value: z.number().int().min(0) }).optional()
                      .describe('Post watches only: send post.target_reached once when this number is reached.'),
@@ -91,7 +93,7 @@ export function registerWatchTools(server: McpServer, client: SourcevineClient):
     title: 'List watches',
     description: 'Your watches with their state, 100 at a time, newest first. Pass next_before from the previous call to see older ones. Free.',
     inputSchema: { state: z.enum(['active', 'paused', 'ended']).optional(),
-                   before: z.number().int().min(1).optional().describe('next_before from the previous page.') },
+                   before: z.string().regex(/^wch_[a-z0-9]+$/).optional().describe('next_before from the previous page (a wch_ id).') },
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async (args: Record<string, unknown>) => {
     try {
