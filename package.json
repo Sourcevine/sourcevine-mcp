@@ -1,6 +1,6 @@
 {
   "name": "@sourcevine/mcp",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "mcpName": "io.github.Sourcevine/sourcevine-mcp",
   "description": "MCP server for the Sourcevine public social data APIs.",
   "license": "MIT",

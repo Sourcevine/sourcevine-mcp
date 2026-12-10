@@ -13,11 +13,11 @@ import { SourcevineClient, SourcevineError } from './client.js';
 
 export const WATCH_TOOL_NAMES = ['watch_quote', 'watch_buy', 'list_watches', 'watch_events'] as const;
 
-const kind = z.enum(['profile', 'post']).describe('profile: new posts from an account. post: one post\'s numbers over time.');
+const kind = z.enum(['profile', 'post', 'stats']).describe('profile: new posts from an account. post: one post\'s numbers over time. stats: one account\'s numbers (followers, following, posts, likes) over time.');
 const urls = z.array(z.string()).min(1).max(500).describe('Public profile or post links, up to 500.');
 const interval = z.enum(['24h', '6h', '1h']).optional().describe('Refresh. Default 24h. Some platforms refuse faster refresh; the quote says which.');
-const days = z.number().int().min(1).max(90).optional().describe('How long the watch runs, in days. Profiles: default 30, at most 90. Posts: default 7, at most 30.');
-const MAX_DAYS: Record<string, number> = { profile: 90, post: 30 };
+const days = z.number().int().min(1).max(90).optional().describe('How long the watch runs, in days. Profile and stats: default 30, at most 90. Posts: default 7, at most 30.');
+const MAX_DAYS: Record<string, number> = { profile: 90, post: 30, stats: 90 };
 
 function tooLong(args: Record<string, unknown>) {
   const max = MAX_DAYS[String(args.type)];
