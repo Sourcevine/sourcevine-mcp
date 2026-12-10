@@ -1,6 +1,6 @@
 # @sourcevine/mcp
 
-An MCP server for the [Sourcevine](https://sourcevine.io) public social data
+An MCP server for the [Sourcevine](https://sourcevine.io/?utm_source=mcp&utm_medium=readme) public social data
 APIs. Gives an assistant one tool per named API — TikTok, Instagram, YouTube,
 X and Facebook stats, profiles, recent posts, comments and YouTube transcripts.
 
@@ -10,7 +10,7 @@ confirmation it would otherwise be right to show.
 
 ## Install
 
-You need a key from [app.sourcevine.io/keys](https://app.sourcevine.io/keys).
+You need a key from [app.sourcevine.io/keys](https://app.sourcevine.io/keys?utm_source=mcp&utm_medium=readme).
 
 Claude Code:
 
@@ -97,12 +97,12 @@ not by this package. A platform sign-in prompt alone does not make public conten
 
 ## Agent skills
 
-The [free Sourcevine agent skills](https://sourcevine.io/skills/) provide three
+The [free Sourcevine agent skills](https://sourcevine.io/skills/?utm_source=mcp&utm_medium=readme) provide three
 focused workflows: Campaign Report, Competitor Content Brief, and Audience
 Questions & Objections. Each sets a scope and credit budget and keeps source
 evidence in reusable files. Install the skills in a client that supports local
 skills after connecting MCP. Skill installation is free; Sourcevine API usage
-consumes credits. [Setup guide](https://sourcevine.io/docs/skills/).
+consumes credits. [Setup guide](https://sourcevine.io/docs/skills/?utm_source=mcp&utm_medium=readme).
 
 ## Development
 
@@ -122,8 +122,8 @@ manage.py export_catalog --out ../sourcevine-mcp/src/catalog.json
 
 ## Links
 
-- [Documentation](https://sourcevine.io/docs/mcp/)
-- [API reference](https://sourcevine.io/apis/)
+- [Documentation](https://sourcevine.io/docs/mcp/?utm_source=mcp&utm_medium=readme)
+- [API reference](https://sourcevine.io/apis/?utm_source=mcp&utm_medium=readme)
 - [Issues](https://github.com/Sourcevine/sourcevine-mcp/issues)
 
 ## What is in here

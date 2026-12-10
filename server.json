@@ -1,0 +1,45 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "name": "io.github.Sourcevine/sourcevine-mcp",
+  "title": "Sourcevine",
+  "description": "Read-only public social data: TikTok, Instagram, YouTube, X and Facebook stats, profiles, posts.",
+  "websiteUrl": "https://sourcevine.io/docs/mcp/?utm_source=mcp_registry&utm_medium=listing",
+  "repository": {
+    "url": "https://github.com/Sourcevine/sourcevine-mcp",
+    "source": "github"
+  },
+  "version": "0.2.3",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@sourcevine/mcp",
+      "version": "0.2.3",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SOURCEVINE_API_KEY",
+          "description": "Your Sourcevine API key (sv_live_...) from app.sourcevine.io/keys",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.sourcevine.io/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer sv_live_... (your Sourcevine API key)",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
