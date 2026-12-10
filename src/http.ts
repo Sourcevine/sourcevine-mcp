@@ -18,7 +18,7 @@ import http from 'node:http';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 
 import { DEFAULT_BASE_URL, SourcevineClient } from './client.js';
-import { buildServer } from './server.js';
+import { buildServer, VERSION } from './server.js';
 
 const PORT = Number(process.env.PORT || 9402);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -96,7 +96,7 @@ export function createHttpServer(
     }
 
     // Per request, never shared. See the module docstring.
-    const server = buildServer(new SourcevineClient(apiKey, baseUrl));
+    const server = buildServer(new SourcevineClient(apiKey, baseUrl, fetch, `mcp-hosted/${VERSION}`));
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
 
     res.on('close', () => {

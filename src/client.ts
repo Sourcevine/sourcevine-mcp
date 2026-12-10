@@ -42,7 +42,17 @@ export class SourcevineClient {
     private readonly apiKey: string,
     private readonly baseUrl: string = DEFAULT_BASE_URL,
     private readonly fetchImpl: typeof fetch = fetch,
+    /** `mcp/<version>` or `mcp-hosted/<version>`: sent as X-Sourcevine-Client
+     *  so the API can count calls made through this package (it records the
+     *  asset, never anything about the caller). Omitted, nothing is sent. */
+    private readonly clientTag?: string,
   ) {}
+
+  /** The tag and a User-Agent the API reads as the `mcp` environment. */
+  private tagHeaders(): Record<string, string> {
+    if (!this.clientTag) return {};
+    return { 'X-Sourcevine-Client': this.clientTag, 'User-Agent': `sourcevine-${this.clientTag}` };
+  }
 
   async call(api: Api, options: CallOptions): Promise<CallResult> {
     const params = new URLSearchParams({ url: options.url });
@@ -59,6 +69,7 @@ export class SourcevineClient {
           // nothing here is a browser that cannot set a header.
           Authorization: `Bearer ${this.apiKey}`,
           Accept: 'application/json',
+          ...this.tagHeaders(),
         },
       });
     } catch (cause) {
@@ -97,7 +108,7 @@ export class SourcevineClient {
    * API's canned code, the same as `call`.
    */
   async request(method: 'GET' | 'POST', path: string, body?: unknown, idempotencyKey?: string): Promise<unknown> {
-    const headers: Record<string, string> = { Authorization: `Bearer ${this.apiKey}`, Accept: 'application/json' };
+    const headers: Record<string, string> = { Authorization: `Bearer ${this.apiKey}`, Accept: 'application/json', ...this.tagHeaders() };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
     let response: Response;

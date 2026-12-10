@@ -8,7 +8,7 @@
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 
 import { DEFAULT_BASE_URL, SourcevineClient } from './client.js';
-import { buildServer } from './server.js';
+import { buildServer, VERSION } from './server.js';
 
 const apiKey = process.env.SOURCEVINE_API_KEY;
 if (!apiKey) {
@@ -23,6 +23,8 @@ if (!apiKey) {
 const client = new SourcevineClient(
   apiKey,
   process.env.SOURCEVINE_BASE_URL || DEFAULT_BASE_URL,
+  fetch,
+  `mcp/${VERSION}`,
 );
 
 const server = buildServer(client);

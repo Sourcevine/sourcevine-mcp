@@ -280,3 +280,18 @@ test('an explicit request_id keeps its key across midnight UTC', () => {
   const args = { type: 'post', urls: ['https://x/p'], accept_credits: 3, request_id: 'order-7' };
   assert.equal(idempotencyKey(args, new Date('2026-12-08T23:59:59Z')), idempotencyKey(args, new Date('2026-12-09T00:00:01Z')));
 });
+
+test('a tagged client says it is the MCP package on every request', async () => {
+  const seen: Record<string, string>[] = [];
+  const impl = (async (_url: string, init: RequestInit) => {
+    seen.push(init.headers as Record<string, string>);
+    return new Response(JSON.stringify({ success: true, data: {} }), { status: 200 });
+  }) as unknown as typeof fetch;
+  const client = new SourcevineClient('k', 'https://x', impl, 'mcp/0.2.5');
+  await client.call(PROFILE, { url: 'u' });
+  await client.request('GET', '/v1/watches');
+  for (const h of seen) {
+    assert.equal(h['X-Sourcevine-Client'], 'mcp/0.2.5');
+    assert.equal(h['User-Agent'], 'sourcevine-mcp/0.2.5');
+  }
+});
