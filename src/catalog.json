@@ -174,7 +174,7 @@
       "path": "/v1/instagram/posts",
       "title": "Instagram Channel Posts API",
       "summary": "A page of recent public posts for an Instagram account, with a cursor.",
-      "credits": 4,
+      "credits": 6,
       "returnsList": true,
       "exampleUrl": "https://www.instagram.com/username"
     },
