@@ -15,8 +15,12 @@ You need a key from [app.sourcevine.io/keys](https://app.sourcevine.io/keys?utm_
 Claude Code:
 
 ```bash
-claude mcp add sourcevine --env SOURCEVINE_API_KEY=sv_live_... -- npx -y @sourcevine/mcp
+claude mcp add -s user sourcevine --env SOURCEVINE_API_KEY=sv_live_... -- npx -y @sourcevine/mcp
 ```
+
+`-s user` makes the tools available in every project. Without it, Claude Code
+loads them only in the project where you ran the command. Start a new Claude Code
+session to load them.
 
 Anything that reads a JSON config:
 
