@@ -12,7 +12,16 @@ confirmation it would otherwise be right to show.
 
 You need a key from [app.sourcevine.io/keys](https://app.sourcevine.io/keys?utm_source=mcp&utm_medium=readme).
 
-Claude Code:
+Connect Claude Code to the hosted endpoint. No Node.js required.
+
+```bash
+claude mcp add -s user --transport http sourcevine https://mcp.sourcevine.io/mcp --header "Authorization: Bearer sv_live_..."
+```
+
+If you already installed Sourcevine locally with `-s user`, run
+`claude mcp remove sourcevine -s user` before running the hosted command.
+
+Or run the server locally (needs Node.js 20.10 or later):
 
 ```bash
 claude mcp add -s user sourcevine --env SOURCEVINE_API_KEY=sv_live_... -- npx -y @sourcevine/mcp
